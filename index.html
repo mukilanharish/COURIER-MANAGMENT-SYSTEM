@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CourierPro - Courier Management System (frontend-only project, Task WD-LOG-006)">
+  <meta name="theme-color" content="#E11D48">
+  <title>CourierPro - Courier Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ LOGIN / REGISTER (simulated auth) ============ -->
+<div id="auth" class="auth" hidden>
+  <div class="auth-card">
+    <div class="auth-brand">📬 CourierPro</div>
+    <p class="auth-sub">Courier &amp; Parcel Management System</p>
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="login" role="tab">Login</button>
+      <button class="tab" data-tab="register" role="tab">Register</button>
+    </div>
+
+    <form id="loginForm" class="auth-form">
+      <label class="field"><span>Email</span><input type="email" name="email" required autocomplete="username"></label>
+      <label class="field"><span>Password</span><input type="password" name="password" required autocomplete="current-password"></label>
+      <p class="form-error" id="loginError" role="alert"></p>
+      <button class="btn primary block" type="submit">Login</button>
+      <p class="hint">Demo account: <b>admin@courierpro.in</b> / <b>admin123</b></p>
+    </form>
+
+    <form id="registerForm" class="auth-form" hidden>
+      <label class="field"><span>Full name</span><input type="text" name="name" required autocomplete="name"></label>
+      <label class="field"><span>Email</span><input type="email" name="email" required autocomplete="username"></label>
+      <label class="field"><span>Password (min 6 chars)</span><input type="password" name="password" minlength="6" required autocomplete="new-password"></label>
+      <p class="form-error" id="registerError" role="alert"></p>
+      <button class="btn primary block" type="submit">Create account</button>
+    </form>
+  </div>
+</div>
+
+<!-- ============ MAIN APP ============ -->
+<div id="app" class="app" hidden>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><span class="brand-logo">📬</span> CourierPro</div>
+    <nav>
+      <ul class="nav-links">
+        <li><a href="#dashboard" data-page="dashboard"><span class="ico">📊</span> Dashboard</a></li>
+        <li><a href="#bookings" data-page="bookings"><span class="ico">📦</span> Bookings</a></li>
+        <li><a href="#track" data-page="track"><span class="ico">📍</span> Track Shipment</a></li>
+        <li><a href="#personnel" data-page="personnel"><span class="ico">🛵</span> Personnel</a></li>
+        <li><a href="#routes" data-page="routes"><span class="ico">🗺️</span> Routes</a></li>
+        <li><a href="#billing" data-page="billing"><span class="ico">🧾</span> Billing</a></li>
+        <li><a href="#customers" data-page="customers"><span class="ico">👥</span> Customers</a></li>
+        <li><a href="#reports" data-page="reports"><span class="ico">📈</span> Reports</a></li>
+      </ul>
+    </nav>
+    <div class="sidebar-foot">
+      <button class="link-btn" data-act="resetData">Reset demo data</button>
+    </div>
+  </aside>
+  <div class="scrim" data-act="toggleSidebar"></div>
+
+  <!-- Content -->
+  <div class="content">
+    <header class="top-bar">
+      <button class="icon-btn menu-btn" data-act="toggleSidebar" aria-label="Open menu">☰</button>
+      <h1 id="pageTitle">Dashboard</h1>
+      <form id="quickTrack" class="quick-track" role="search">
+        <input type="search" id="quickTrackInput" placeholder="Track: CR-2026-001" aria-label="Tracking number">
+        <button class="btn primary small" type="submit">Track</button>
+      </form>
+      <button class="icon-btn" data-act="toggleTheme" aria-label="Toggle dark mode" title="Dark mode">🌓</button>
+      <div class="user-chip"><span class="avatar" id="userAvatar">A</span><span id="userName">Admin</span></div>
+      <button class="btn ghost small" data-act="logout">Logout</button>
+    </header>
+
+    <main class="main-content">
+
+      <!-- Dashboard -->
+      <section id="dashboard" class="page">
+        <div class="stat-grid" id="statCards"></div>
+        <div class="two-col">
+          <div class="card"><h2>Shipments by status</h2><div id="statusChart"></div></div>
+          <div class="card"><h2>Revenue by month</h2><div id="dashRevenue"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Recent bookings</h2><a class="btn ghost small" href="#bookings">View all</a></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Tracking</th><th>Sender → Receiver</th><th>Status</th><th>Amount</th><th>Date</th></tr></thead>
+              <tbody id="recentBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bookings -->
+      <section id="bookings" class="page">
+        <div class="toolbar">
+          <input type="search" id="bookingSearch" placeholder="Search tracking, sender, receiver, address…">
+          <select id="bookingFilter" aria-label="Filter by status"></select>
+          <button class="btn primary" data-act="addBooking">+ New booking</button>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Tracking</th><th>Sender → Receiver</th><th>Weight</th><th>Courier</th><th>Status</th><th>Amount</th><th>Date</th><th>Actions</th></tr></thead>
+              <tbody id="bookingsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Track -->
+      <section id="track" class="page">
+        <div class="card">
+          <h2>Track your shipment</h2>
+          <form id="trackForm" class="toolbar">
+            <input type="text" id="trackInput" placeholder="Enter tracking number e.g. CR-2026-001" required>
+            <button class="btn primary" type="submit">Track</button>
+          </form>
+          <p class="hint">Tip: try <b>CR-2026-001</b>, <b>CR-2026-003</b> or <b>CR-2026-006</b>.</p>
+        </div>
+        <div id="trackResult"></div>
+      </section>
+
+      <!-- Personnel -->
+      <section id="personnel" class="page">
+        <div class="toolbar"><span class="spacer"></span><button class="btn primary" data-act="addPersonnel">+ Add courier</button></div>
+        <div class="card-grid" id="personnelGrid"></div>
+      </section>
+
+      <!-- Routes -->
+      <section id="routes" class="page">
+        <div class="toolbar"><span class="spacer"></span><button class="btn primary" data-act="addRoute">+ Add route</button></div>
+        <div class="card-grid" id="routesGrid"></div>
+      </section>
+
+      <!-- Billing -->
+      <section id="billing" class="page">
+        <div class="stat-grid" id="billingStats"></div>
+        <div class="toolbar"><span class="spacer"></span><button class="btn primary" data-act="addInvoice">+ Generate invoice</button></div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Invoice</th><th>Booking</th><th>Customer</th><th>Subtotal</th><th>GST 18%</th><th>Total</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+              <tbody id="invoiceBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Customers -->
+      <section id="customers" class="page">
+        <div class="toolbar">
+          <input type="search" id="customerSearch" placeholder="Search customers…">
+          <button class="btn primary" data-act="addCustomer">+ Add customer</button>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Address</th><th>Preference</th><th>Shipments</th><th>Actions</th></tr></thead>
+              <tbody id="customerBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Reports -->
+      <section id="reports" class="page">
+        <div class="toolbar">
+          <span class="spacer"></span>
+          <button class="btn ghost" data-act="exportBookings">⬇ Bookings CSV</button>
+          <button class="btn ghost" data-act="exportRevenue">⬇ Revenue CSV</button>
+          <button class="btn primary" data-act="printReport">🖨 Print / Save PDF</button>
+        </div>
+        <div class="stat-grid" id="reportCards"></div>
+        <div class="two-col">
+          <div class="card"><h2>Revenue by month</h2><div id="reportRevenue"></div></div>
+          <div class="card"><h2>Service mix</h2><div id="serviceChart"></div></div>
+        </div>
+        <div class="card">
+          <h2>Delivery personnel performance</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Courier</th><th>Assigned</th><th>Delivered</th><th>Active</th><th>Success rate</th></tr></thead>
+              <tbody id="perfBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+    <footer class="footer">CourierPro · Task WD-LOG-006 · Frontend-only project (data saved in your browser's localStorage)</footer>
+  </div>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toasts" class="toasts" aria-live="polite"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
